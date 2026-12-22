@@ -1,11 +1,10 @@
 /// Ed25519 public key test
 ///
-/// Uses public key from RFC 8032 test vector: "TEST 1" secret key
+/// Uses public key from RFC 8032 test vector: "TEST 1"
 /// https://tools.ietf.org/html/rfc8032#section-7.1
 mod ed25519 {
     use cryptouri::public_key::Ed25519PublicKey;
     use cryptouri::{CryptoUri, Encodable};
-    use std::convert::TryInto;
 
     const EXAMPLE_URI: &str =
         "crypto:pub:key:ed25519:6adfsqvzky9t042tlmfujeq88g8wzuhnm2nzxfd0qgdx3ac82ydqf03cvv";

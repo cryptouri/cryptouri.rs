@@ -21,7 +21,7 @@ pub struct Aes128GcmKey(Box<[u8; AES128_KEY_SIZE]>);
 pub struct Aes256GcmKey(Box<[u8; AES256_KEY_SIZE]>);
 
 macro_rules! impl_aes_gcm_key {
-    ($name:ident, $key_size:expr, $desc:expr) => {
+    ($name:ident, $key_size:expr) => {
         impl AsRef<[u8; $key_size]> for $name {
             fn as_ref(&self) -> &[u8; $key_size] {
                 &self.0
@@ -52,8 +52,8 @@ macro_rules! impl_aes_gcm_key {
     };
 }
 
-impl_aes_gcm_key!(Aes128GcmKey, 16, "AES-128-GCM");
-impl_aes_gcm_key!(Aes256GcmKey, 32, "AES-128-GCM");
+impl_aes_gcm_key!(Aes128GcmKey, AES128_KEY_SIZE);
+impl_aes_gcm_key!(Aes256GcmKey, AES256_KEY_SIZE);
 
 impl_encodable_secret_key!(Aes128GcmKey, AES128GCM_ALG_ID);
 impl_encodable_secret_key!(Aes256GcmKey, AES256GCM_ALG_ID);

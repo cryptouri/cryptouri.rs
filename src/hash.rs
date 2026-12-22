@@ -7,7 +7,6 @@ pub use self::sha2::Sha256Hash;
 
 use crate::algorithm::SHA256_ALG_ID;
 use crate::{encoding::Encodable, error::Error};
-use std::convert::TryInto;
 
 /// Digest (i.e. hash) algorithms
 pub enum Hash {
@@ -16,7 +15,7 @@ pub enum Hash {
 }
 
 impl Hash {
-    /// Create a new `Digest` for the given algorithm
+    /// Create a new `Hash` for the given algorithm
     pub fn new(alg: &str, bytes: &[u8]) -> Result<Self, Error> {
         match alg {
             SHA256_ALG_ID => Ok(Hash::Sha256(bytes.try_into()?)),
@@ -24,10 +23,10 @@ impl Hash {
         }
     }
 
-    /// Return a `Sha256Digest` if the underlying digest is SHA-256
+    /// Return a `Sha256Hash` if the underlying digest is SHA-256
     pub fn sha256_digest(&self) -> Option<&Sha256Hash> {
         match self {
-            Hash::Sha256(ref digest) => Some(digest),
+            Hash::Sha256(digest) => Some(digest),
         }
     }
 
@@ -38,17 +37,17 @@ impl Hash {
 }
 
 impl Encodable for Hash {
-    /// Serialize this `Digest` as a URI-encoded `String`
+    /// Serialize this `Hash` as a URI-encoded `String`
     fn to_uri_string(&self) -> String {
         match self {
-            Hash::Sha256(ref digest) => digest.to_uri_string(),
+            Hash::Sha256(digest) => digest.to_uri_string(),
         }
     }
 
-    /// Serialize this `Digest` as a "dasherized" `String`
+    /// Serialize this `Hash` as a "dasherized" `String`
     fn to_dasherized_string(&self) -> String {
         match self {
-            Hash::Sha256(ref digest) => digest.to_dasherized_string(),
+            Hash::Sha256(digest) => digest.to_dasherized_string(),
         }
     }
 }

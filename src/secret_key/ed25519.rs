@@ -6,7 +6,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 /// Size of an Ed25519 secret key
 pub const ED25519_SEC_KEY_SIZE: usize = 32;
 
-/// Ed25519 secret key (i.e. private scalar)
+/// Ed25519 secret key seed
 #[derive(Clone)]
 pub struct Ed25519SecretKey(Box<[u8; ED25519_SEC_KEY_SIZE]>);
 
@@ -31,7 +31,7 @@ impl TryFrom<&[u8]> for Ed25519SecretKey {
             .map(|bytes| Ed25519SecretKey(Box::new(bytes)))
             .map_err(|_| Error::Length {
                 actual: slice.len(),
-                expected: 32,
+                expected: ED25519_SEC_KEY_SIZE,
             })
     }
 }

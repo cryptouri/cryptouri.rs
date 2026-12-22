@@ -1,5 +1,7 @@
-//! CryptoURI: URN-like namespace for cryptographic objects (keys, signatures, etc)
-//! with Bech32 encoding/checksums
+//! Checksummed Bech32 encodings for keys, signatures, and digests.
+//!
+//! This version uses the original Bech32 checksum. The preview codec in
+//! `subtle-encoding` lacks constant-time handling of secret key material.
 
 #![doc(
     html_logo_url = "https://avatars3.githubusercontent.com/u/40766087?u=0267cf8b7fe892bbf35b6114d9eb48adc057d6ff"
@@ -9,7 +11,6 @@
 
 #[macro_use]
 mod encoding;
-#[macro_use]
 pub mod error;
 
 pub mod algorithm;
@@ -25,7 +26,7 @@ pub use crate::{
 };
 
 use crate::{
-    encoding::{Encoding, DASHERIZED_ENCODING, URI_ENCODING},
+    encoding::{DASHERIZED_ENCODING, Encoding, URI_ENCODING},
     parts::Parts,
 };
 
@@ -111,8 +112,8 @@ impl CryptoUri {
 
     /// Return a `SecretKey` if the underlying URI is a `crypto:sec:key:`
     pub fn secret_key(&self) -> Option<&SecretKey> {
-        match self.kind {
-            CryptoUriKind::SecretKey(ref key) => Some(key),
+        match &self.kind {
+            CryptoUriKind::SecretKey(key) => Some(key),
             _ => None,
         }
     }
@@ -124,8 +125,8 @@ impl CryptoUri {
 
     /// Return a `PublicKey` if the underlying URI is a `crypto:pub:key:`
     pub fn public_key(&self) -> Option<&PublicKey> {
-        match self.kind {
-            CryptoUriKind::PublicKey(ref key) => Some(key),
+        match &self.kind {
+            CryptoUriKind::PublicKey(key) => Some(key),
             _ => None,
         }
     }
@@ -135,10 +136,10 @@ impl CryptoUri {
         self.public_key().is_some()
     }
 
-    /// Return a `Digest` if the underlying URI is a `crypto:hash:`
+    /// Return a `Hash` if the underlying URI is a `crypto:hash:`
     pub fn hash(&self) -> Option<&Hash> {
-        match self.kind {
-            CryptoUriKind::Hash(ref hash) => Some(hash),
+        match &self.kind {
+            CryptoUriKind::Hash(hash) => Some(hash),
             _ => None,
         }
     }
@@ -148,43 +149,43 @@ impl CryptoUri {
         self.hash().is_some()
     }
 
-    /// Return a `Signature` if the underlying URI is a `crypto:pub:sig:`
+    /// Return a `Signature` if the underlying URI is a `crypto:sig:`
     pub fn signature(&self) -> Option<&Signature> {
-        match self.kind {
-            CryptoUriKind::Signature(ref sig) => Some(sig),
+        match &self.kind {
+            CryptoUriKind::Signature(sig) => Some(sig),
             _ => None,
         }
     }
 
-    /// Is this CryptoUri a `crypto:pub:sig:`?
+    /// Is this CryptoUri a `crypto:sig:`?
     pub fn is_signature(&self) -> bool {
         self.signature().is_some()
     }
 
     /// Obtain the fragment for this URI (i.e. everything after `#`)
     pub fn fragment(&self) -> Option<&str> {
-        self.fragment.as_ref().map(|fragment| fragment.as_ref())
+        self.fragment.as_deref()
     }
 }
 
 impl Encodable for CryptoUri {
     /// Serialize this `CryptoUri` as a URI-encoded `String`
     fn to_uri_string(&self) -> String {
-        match self.kind {
-            CryptoUriKind::Hash(ref hash) => hash.to_uri_string(),
-            CryptoUriKind::PublicKey(ref pk) => pk.to_uri_string(),
-            CryptoUriKind::SecretKey(ref sk) => sk.to_uri_string(),
-            CryptoUriKind::Signature(ref sig) => sig.to_uri_string(),
+        match &self.kind {
+            CryptoUriKind::Hash(hash) => hash.to_uri_string(),
+            CryptoUriKind::PublicKey(pk) => pk.to_uri_string(),
+            CryptoUriKind::SecretKey(sk) => sk.to_uri_string(),
+            CryptoUriKind::Signature(sig) => sig.to_uri_string(),
         }
     }
 
     /// Serialize this `CryptoUri` as a "dasherized" `String`
     fn to_dasherized_string(&self) -> String {
-        match self.kind {
-            CryptoUriKind::Hash(ref hash) => hash.to_dasherized_string(),
-            CryptoUriKind::PublicKey(ref pk) => pk.to_dasherized_string(),
-            CryptoUriKind::SecretKey(ref sk) => sk.to_dasherized_string(),
-            CryptoUriKind::Signature(ref sig) => sig.to_dasherized_string(),
+        match &self.kind {
+            CryptoUriKind::Hash(hash) => hash.to_dasherized_string(),
+            CryptoUriKind::PublicKey(pk) => pk.to_dasherized_string(),
+            CryptoUriKind::SecretKey(sk) => sk.to_dasherized_string(),
+            CryptoUriKind::Signature(sig) => sig.to_dasherized_string(),
         }
     }
 }

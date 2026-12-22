@@ -83,7 +83,7 @@ pub enum SecretKey {
     /// ChaCha20Poly1305 AEAD
     ChaCha20Poly1305(ChaCha20Poly1305Key),
 
-    /// Ed25519 private scalar
+    /// Ed25519 secret seed
     Ed25519(Ed25519SecretKey),
 
     /// HMAC-based Extract-and-Expand Key Derivation Function (HKDF)
@@ -123,7 +123,7 @@ impl SecretKey {
     /// Return an `Aes128GcmKey` if the underlying secret key is AES-128-GCM
     pub fn aes128gcm_key(&self) -> Option<&Aes128GcmKey> {
         match self {
-            SecretKey::Aes128Gcm(ref key) => Some(key),
+            SecretKey::Aes128Gcm(key) => Some(key),
             _ => None,
         }
     }
@@ -136,7 +136,7 @@ impl SecretKey {
     /// Return an `Aes256GcmKey` if the underlying secret key is AES-256-GCM
     pub fn aes256gcm_key(&self) -> Option<&Aes256GcmKey> {
         match self {
-            SecretKey::Aes256Gcm(ref key) => Some(key),
+            SecretKey::Aes256Gcm(key) => Some(key),
             _ => None,
         }
     }
@@ -149,7 +149,7 @@ impl SecretKey {
     /// Return an `Ed25519SecretKey` if the underlying secret key is Ed25519
     pub fn ed25519_key(&self) -> Option<&Ed25519SecretKey> {
         match self {
-            SecretKey::Ed25519(ref key) => Some(key),
+            SecretKey::Ed25519(key) => Some(key),
             _ => None,
         }
     }
@@ -162,12 +162,12 @@ impl SecretKey {
     /// Return an `HkdfSha256Key` if the underlying secret key is HKDF-SHA-256
     pub fn hkdfsha256_key(&self) -> Option<&HkdfSha256Key> {
         match self {
-            SecretKey::HkdfSha256(ref key) => Some(key),
+            SecretKey::HkdfSha256(key) => Some(key),
             _ => None,
         }
     }
 
-    /// Is this `SecretKey` an Ed25519 secret key?
+    /// Is this `SecretKey` an HKDF-SHA-256 key?
     pub fn is_hkdfsha256_key(&self) -> bool {
         self.hkdfsha256_key().is_some()
     }
@@ -177,22 +177,22 @@ impl Encodable for SecretKey {
     /// Serialize this `SecretKey` as a URI-encoded `String`
     fn to_uri_string(&self) -> String {
         match self {
-            SecretKey::Aes128Gcm(ref key) => key.to_uri_string(),
-            SecretKey::Aes256Gcm(ref key) => key.to_uri_string(),
-            SecretKey::ChaCha20Poly1305(ref key) => key.to_uri_string(),
-            SecretKey::Ed25519(ref key) => key.to_uri_string(),
-            SecretKey::HkdfSha256(ref key) => key.to_uri_string(),
+            SecretKey::Aes128Gcm(key) => key.to_uri_string(),
+            SecretKey::Aes256Gcm(key) => key.to_uri_string(),
+            SecretKey::ChaCha20Poly1305(key) => key.to_uri_string(),
+            SecretKey::Ed25519(key) => key.to_uri_string(),
+            SecretKey::HkdfSha256(key) => key.to_uri_string(),
         }
     }
 
     /// Serialize this `SecretKey` as a "dasherized" `String`
     fn to_dasherized_string(&self) -> String {
         match self {
-            SecretKey::Aes128Gcm(ref key) => key.to_dasherized_string(),
-            SecretKey::Aes256Gcm(ref key) => key.to_dasherized_string(),
-            SecretKey::ChaCha20Poly1305(ref key) => key.to_dasherized_string(),
-            SecretKey::Ed25519(ref key) => key.to_dasherized_string(),
-            SecretKey::HkdfSha256(ref key) => key.to_dasherized_string(),
+            SecretKey::Aes128Gcm(key) => key.to_dasherized_string(),
+            SecretKey::Aes256Gcm(key) => key.to_dasherized_string(),
+            SecretKey::ChaCha20Poly1305(key) => key.to_dasherized_string(),
+            SecretKey::Ed25519(key) => key.to_dasherized_string(),
+            SecretKey::HkdfSha256(key) => key.to_dasherized_string(),
         }
     }
 }
