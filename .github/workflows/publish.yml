@@ -1,0 +1,72 @@
+name: Publish to crates.io
+
+# Restrict the publish environment to v* tags and protect those tags with a
+# ruleset. Register cryptouri/cryptouri.rs, publish.yml, and publish on crates.io.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event.created && github.repository == 'cryptouri/cryptouri.rs'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that the release commit is on main
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/main
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+
+      - name: Match the tag to the exact cryptouri version
+        shell: bash
+        run: |
+          version=$(cargo metadata --no-deps --locked --format-version 1 |
+            jq -er '.packages[] | select(.name == "cryptouri") | .version')
+          echo "Checking $GITHUB_REF_NAME against v$version"
+          test "$GITHUB_REF_NAME" = "v$version"
+
+      - name: Test and verify cryptouri
+        run: |
+          cargo test --locked --all-features -p cryptouri
+          cargo publish --dry-run --locked --registry crates-io -p cryptouri
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - name: Authenticate with crates.io
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      # The verify job already built the package from this commit. Skip the
+      # build here so build scripts never run with publishing credentials.
+      - name: Publish cryptouri
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked --no-verify --registry crates-io -p cryptouri
