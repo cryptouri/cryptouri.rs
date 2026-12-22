@@ -1,6 +1,6 @@
 [package]
 name = "cryptouri"
-description = "URN-like namespace for cryptographic objects (keys, signatures, etc) with Bech32 encoding/checksums"
+description = "Bech32 URIs for cryptographic keys, signatures, and digests"
 version = "0.5.0-pre"
 authors = ["Tony Arcieri <bascule@gmail.com>"]
 license = "Apache-2.0 OR MIT"
@@ -9,12 +9,9 @@ repository = "https://github.com/cryptouri/cryptouri.rs/"
 readme = "README.md"
 categories = ["cryptography", "encoding"]
 keywords = ["bech32", "cryptography", "keys", "security", "uri"]
-edition = "2021"
-rust-version = "1.60"
-
-[badges]
-travis-ci = { repository = "cryptouri/cryptouri.rs" }
+edition = "2024"
+rust-version = "1.85"
 
 [dependencies]
-subtle-encoding = { version = "0.5.1", features = ["bech32-preview"] }
-zeroize = "1.7"
+subtle-encoding = { version = "0.5.1", default-features = false, features = ["bech32-preview"] }
+zeroize = "1.9"

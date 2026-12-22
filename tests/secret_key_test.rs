@@ -3,7 +3,6 @@ macro_rules! secret_key_test {
         mod $name {
             use cryptouri::secret_key::$keytype;
             use cryptouri::{CryptoUri, Encodable};
-            use std::convert::TryFrom;
 
             #[test]
             fn parse_uri() {
@@ -41,7 +40,9 @@ secret_key_test!(
     Aes128GcmKey,
     "crypto:sec:key:aes128gcm:z965e4e2ascfhaf0w6rjzt5f2u9vnfgp",
     "crypto-sec-key-aes128gcm-z965e4e2ascfhaf0w6rjzt5f2u8fa92h",
-    &[17, 117, 76, 215, 42, 236, 48, 155, 245, 47, 118, 135, 33, 46, 137, 87]
+    &[
+        17, 117, 76, 215, 42, 236, 48, 155, 245, 47, 118, 135, 33, 46, 137, 87
+    ]
 );
 
 // AES-256-GCM secret key test
@@ -59,9 +60,30 @@ secret_key_test!(
     ]
 );
 
+#[test]
+fn chacha20poly1305_key() {
+    use cryptouri::{CryptoUri, Encodable, SecretKey};
+
+    let uri = "crypto:sec:key:chacha20poly1305:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq5fy4ev";
+    let token = "crypto-sec-key-chacha20poly1305-qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq9zrt4j";
+    let key = SecretKey::new("chacha20poly1305", &[0; 32]).unwrap();
+    assert_eq!(key.to_uri_string(), uri);
+    assert_eq!(key.to_dasherized_string(), token);
+
+    for parsed in [
+        CryptoUri::parse_uri(uri).unwrap(),
+        CryptoUri::parse_dasherized(token).unwrap(),
+    ] {
+        let Some(SecretKey::ChaCha20Poly1305(key)) = parsed.secret_key() else {
+            panic!("expected a ChaCha20-Poly1305 key");
+        };
+        assert_eq!(key.as_ref(), &[0; 32]);
+    }
+}
+
 // Ed25519 secret key test
 //
-// Uses secret scalar from RFC 8032 test vector: "TEST 1" secret key
+// Uses the secret seed from RFC 8032 test vector: "TEST 1" secret key
 // https://tools.ietf.org/html/rfc8032#section-7.1
 secret_key_test!(
     ed25519_key,
@@ -89,8 +111,8 @@ secret_key_test!(
 /// Tests for serializing a combined HKDF-SHA-256+AES-256-GCM key
 mod hkdfsha256_aes256gcm_key {
     use cryptouri::{
-        secret_key::{Algorithm, HkdfSha256Key},
         Encodable,
+        secret_key::{Algorithm, HkdfSha256Key},
     };
 
     const KEY_BYTES: &[u8] = &[
@@ -118,5 +140,31 @@ mod hkdfsha256_aes256gcm_key {
             key.to_dasherized_string(),
             "crypto-sec-key-hkdfsha256_aes256gcm-pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9sjrz6qp"
         );
+    }
+}
+
+#[test]
+fn combined_keys_keep_the_derived_algorithm() {
+    use cryptouri::{
+        CryptoUri, Encodable,
+        secret_key::{Algorithm, HkdfSha256Key},
+    };
+
+    for algorithm in [
+        Algorithm::Aes128Gcm,
+        Algorithm::Aes256Gcm,
+        Algorithm::ChaCha20Poly1305,
+        Algorithm::Ed25519,
+    ] {
+        let key = HkdfSha256Key::new(&[11; 32], algorithm).unwrap();
+        for value in [
+            CryptoUri::parse_uri(&key.to_uri_string()),
+            CryptoUri::parse_dasherized(&key.to_dasherized_string()),
+        ] {
+            let value = value.unwrap();
+            let parsed = value.secret_key().unwrap().hkdfsha256_key().unwrap();
+            assert_eq!(parsed.derived_alg(), Some(algorithm));
+            assert_eq!(parsed.as_ref(), &[11; 32]);
+        }
     }
 }

@@ -5,26 +5,17 @@ use crate::{algorithm::ED25519_ALG_ID, error::Error};
 /// Size of an Ed25519 signature
 pub const ED25519_SIGNATURE_SIZE: usize = 64;
 
-/// Ed25519 signature (i.e. compressed Edwards-y coordinate)
+/// Ed25519 signature
 pub struct Ed25519Signature(pub [u8; ED25519_SIGNATURE_SIZE]);
 
 impl TryFrom<&[u8]> for Ed25519Signature {
     type Error = Error;
 
     fn try_from(slice: &[u8]) -> Result<Self, Error> {
-        // NOTE: Can't use `TryInto` here because `[u8; 64]` doesn't impl
-        // `TryFrom<&[u8]>`
-        if slice.len() != ED25519_SIGNATURE_SIZE {
-            return Err(Error::Length {
-                actual: slice.len(),
-                expected: ED25519_SIGNATURE_SIZE,
-            });
-        }
-
-        let mut sig_bytes = [0u8; ED25519_SIGNATURE_SIZE];
-        sig_bytes.copy_from_slice(slice);
-
-        Ok(Ed25519Signature(sig_bytes))
+        slice.try_into().map(Self).map_err(|_| Error::Length {
+            actual: slice.len(),
+            expected: ED25519_SIGNATURE_SIZE,
+        })
     }
 }
 

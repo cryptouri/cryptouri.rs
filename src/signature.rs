@@ -6,7 +6,6 @@ mod ed25519;
 pub use self::ed25519::Ed25519Signature;
 
 use crate::{algorithm::ED25519_ALG_ID, encoding::Encodable, error::Error};
-use std::convert::TryInto;
 
 /// Signature algorithms
 pub enum Signature {
@@ -26,7 +25,7 @@ impl Signature {
     /// Return an `Ed25519Signature` if the underlying signature is Ed25519
     pub fn ed25519_signature(&self) -> Option<&Ed25519Signature> {
         match self {
-            Signature::Ed25519(ref sig) => Some(sig),
+            Signature::Ed25519(sig) => Some(sig),
         }
     }
 
@@ -40,14 +39,14 @@ impl Encodable for Signature {
     /// Serialize this `Signature` as a URI-encoded `String`
     fn to_uri_string(&self) -> String {
         match self {
-            Signature::Ed25519(ref sig) => sig.to_uri_string(),
+            Signature::Ed25519(sig) => sig.to_uri_string(),
         }
     }
 
     /// Serialize this `Signature` as a "dasherized" `String`
     fn to_dasherized_string(&self) -> String {
         match self {
-            Signature::Ed25519(ref sig) => sig.to_dasherized_string(),
+            Signature::Ed25519(sig) => sig.to_dasherized_string(),
         }
     }
 }

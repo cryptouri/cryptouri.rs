@@ -3,7 +3,7 @@
 use super::Algorithm;
 use crate::{
     algorithm::HKDFSHA256_ALG_ID,
-    encoding::{Encodable, DASHERIZED_ENCODING, URI_ENCODING},
+    encoding::{DASHERIZED_ENCODING, Encodable, URI_ENCODING},
     error::Error,
 };
 use zeroize::{Zeroize, ZeroizeOnDrop};
@@ -97,7 +97,7 @@ impl TryFrom<&[u8]> for HkdfSha256Key {
             })
             .map_err(|_| Error::Length {
                 actual: slice.len(),
-                expected: 32,
+                expected: HKDFSHA256_KEY_SIZE,
             })
     }
 }

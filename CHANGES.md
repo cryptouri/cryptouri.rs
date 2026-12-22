@@ -1,3 +1,7 @@
+## Unreleased
+
+- Use Rust 2024 and require Rust 1.85.
+
 ## [0.4.0] (2020-02-08)
 
 - Add Clone and Debug impls on key/encoding types ([#32])

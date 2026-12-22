@@ -31,7 +31,7 @@ impl TryFrom<&[u8]> for ChaCha20Poly1305Key {
             .map(|bytes| ChaCha20Poly1305Key(Box::new(bytes)))
             .map_err(|_| Error::Length {
                 actual: slice.len(),
-                expected: 32,
+                expected: CHACHA20POLY1305_KEY_SIZE,
             })
     }
 }

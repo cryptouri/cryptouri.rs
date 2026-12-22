@@ -1,7 +1,6 @@
 //! Public key types
 
 use crate::{algorithm::ED25519_ALG_ID, encoding::Encodable, error::Error};
-use std::convert::TryInto;
 
 /// Ed25519 elliptic curve digital signature algorithm (RFC 8032)
 mod ed25519;
@@ -26,7 +25,7 @@ impl PublicKey {
     /// Return an `Ed25519PublicKey` if the underlying public key is Ed25519
     pub fn ed25519_key(&self) -> Option<&Ed25519PublicKey> {
         match self {
-            PublicKey::Ed25519(ref key) => Some(key),
+            PublicKey::Ed25519(key) => Some(key),
         }
     }
 
@@ -40,14 +39,14 @@ impl Encodable for PublicKey {
     /// Serialize this `PublicKey` as a URI-encoded `String`
     fn to_uri_string(&self) -> String {
         match self {
-            PublicKey::Ed25519(ref key) => key.to_uri_string(),
+            PublicKey::Ed25519(key) => key.to_uri_string(),
         }
     }
 
     /// Serialize this `PublicKey` as a "dasherized" `String`
     fn to_dasherized_string(&self) -> String {
         match self {
-            PublicKey::Ed25519(ref key) => key.to_dasherized_string(),
+            PublicKey::Ed25519(key) => key.to_dasherized_string(),
         }
     }
 }
