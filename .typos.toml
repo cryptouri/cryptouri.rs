@@ -1,0 +1,3 @@
+[files]
+# Verbatim encoded test data from cryptouri-spec.
+extend-exclude = ["tests/vectors.txt", "tests/invalid.txt"]

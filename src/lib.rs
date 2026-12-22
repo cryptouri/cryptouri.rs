@@ -1,7 +1,28 @@
-//! Checksummed Bech32 encodings for keys, signatures, and digests.
+//! Typed Bech32m encodings for keys, signatures, digests, and public key fingerprints.
 //!
-//! This version uses the original Bech32 checksum. The preview codec in
-//! `subtle-encoding` lacks constant-time handling of secret key material.
+//! Parse the original text with [`CryptoUri::parse_uri`] or
+//! [`CryptoUri::parse_dasherized`]. Both check the type, size, and checksum.
+//! Check the algorithm and validate the key for the intended operation before use.
+//! The optional [`CryptoUri::fragment`] is an unauthenticated comment.
+//!
+//! ```
+//! use cryptouri::{CryptoUri, Encodable, Error, Fingerprint, PublicKey};
+//!
+//! // Authenticate a candidate against a fingerprint from a trusted source.
+//! fn check_key(token: &str, expected: &Fingerprint) -> Result<(), Error> {
+//!     let uri = CryptoUri::parse_dasherized(token)?;
+//!     let key = uri.public_key().ok_or(Error::Parse)?;
+//!     expected.verify(key)
+//! }
+//!
+//! let key = PublicKey::new("ed25519", &[42; 32])?;
+//! let expected = key.fingerprint();
+//! check_key(&key.to_dasherized_string(), &expected)?;
+//! # Ok::<(), Error>(())
+//! ```
+//!
+//! The optional `spki` feature computes fingerprints from a DER
+//! SubjectPublicKeyInfo. Precomputed SHA-256 digests work without it.
 
 #![doc(
     html_logo_url = "https://avatars3.githubusercontent.com/u/40766087?u=0267cf8b7fe892bbf35b6114d9eb48adc057d6ff"
@@ -14,6 +35,7 @@ mod encoding;
 pub mod error;
 
 pub mod algorithm;
+pub mod fingerprint;
 pub mod hash;
 mod parts;
 pub mod public_key;
@@ -21,14 +43,16 @@ pub mod secret_key;
 pub mod signature;
 
 pub use crate::{
-    encoding::Encodable, error::Error, hash::Hash, public_key::PublicKey, secret_key::SecretKey,
+    encoding::Encodable,
+    error::Error,
+    fingerprint::{Fingerprint, FingerprintTarget},
+    hash::Hash,
+    public_key::PublicKey,
+    secret_key::SecretKey,
     signature::Signature,
 };
 
-use crate::{
-    encoding::{DASHERIZED_ENCODING, Encoding, URI_ENCODING},
-    parts::Parts,
-};
+use crate::encoding::{DASHERIZED_ENCODING, URI_ENCODING};
 
 /// `CryptoUri`: URI-based format for encoding cryptographic objects
 pub struct CryptoUri {
@@ -41,6 +65,9 @@ pub struct CryptoUri {
 
 /// Kinds of `CryptoUri`s
 pub enum CryptoUriKind {
+    /// A public key fingerprint with an explicit target.
+    Fingerprint(Fingerprint),
+
     /// Hashes (i.e. cryptographic digests)
     Hash(Hash),
 
@@ -55,54 +82,29 @@ pub enum CryptoUriKind {
 }
 
 impl CryptoUri {
-    /// Parse a `CryptoUri` from a Bech32 encoded string using the given encoding
-    // TODO: parser generator rather than handrolling this?
-    fn parse(uri: &str, encoding: &Encoding) -> Result<Self, Error> {
-        let parts = Parts::decode(uri, encoding)?;
-
-        let kind = if parts.prefix.starts_with(encoding.hash_scheme) {
-            CryptoUriKind::Hash(Hash::new(
-                &parts.prefix[encoding.hash_scheme.len()..],
-                parts.data.as_ref(),
-            )?)
-        } else if parts.prefix.starts_with(encoding.public_key_scheme) {
-            CryptoUriKind::PublicKey(PublicKey::new(
-                &parts.prefix[encoding.public_key_scheme.len()..],
-                parts.data.as_ref(),
-            )?)
-        } else if parts.prefix.starts_with(encoding.secret_key_scheme) {
-            let alg_id = &parts.prefix[encoding.secret_key_scheme.len()..];
-
-            if alg_id.contains(encoding.combine) {
-                // Multi-algorithm combination (e.g. KDF)
-                let alg_ids = alg_id.split(encoding.combine).collect::<Vec<_>>();
-                CryptoUriKind::SecretKey(SecretKey::new_combination(&alg_ids, parts.data.as_ref())?)
-            } else {
-                CryptoUriKind::SecretKey(SecretKey::new(alg_id, parts.data.as_ref())?)
-            }
-        } else if parts.prefix.starts_with(encoding.signature_scheme) {
-            CryptoUriKind::Signature(Signature::new(
-                &parts.prefix[encoding.signature_scheme.len()..],
-                parts.data.as_ref(),
-            )?)
-        } else {
-            return Err(Error::Scheme(parts.prefix.to_owned()));
-        };
-
-        Ok(Self {
-            kind,
-            fragment: parts.fragment.clone(),
-        })
-    }
-
-    /// Parse a `CryptoUri`
+    /// Parse a Bech32m URI. The optional fragment is outside the checksum.
     pub fn parse_uri(uri: &str) -> Result<Self, Error> {
-        Self::parse(uri, URI_ENCODING)
+        parts::parse(uri, URI_ENCODING)
     }
 
-    /// Parse a `CryptoUri` in URI-embeddable (a.k.a. "dasherized") encoding
+    /// Parse a Bech32m dash-separated token, which cannot have a fragment.
     pub fn parse_dasherized(token: &str) -> Result<Self, Error> {
-        Self::parse(token, DASHERIZED_ENCODING)
+        parts::parse(token, DASHERIZED_ENCODING)
+    }
+
+    /// Return the fingerprint carried by a `crypto:fingerprint:` URI.
+    ///
+    /// To compute a fingerprint for a public key, use [`PublicKey::fingerprint`].
+    pub fn fingerprint(&self) -> Option<&Fingerprint> {
+        match &self.kind {
+            CryptoUriKind::Fingerprint(fingerprint) => Some(fingerprint),
+            _ => None,
+        }
+    }
+
+    /// Does this object carry a public key fingerprint?
+    pub fn is_fingerprint(&self) -> bool {
+        self.fingerprint().is_some()
     }
 
     /// Return the `CryptoUriKind` for this URI
@@ -172,6 +174,7 @@ impl Encodable for CryptoUri {
     /// Serialize this `CryptoUri` as a URI-encoded `String`
     fn to_uri_string(&self) -> String {
         match &self.kind {
+            CryptoUriKind::Fingerprint(fp) => fp.to_uri_string(),
             CryptoUriKind::Hash(hash) => hash.to_uri_string(),
             CryptoUriKind::PublicKey(pk) => pk.to_uri_string(),
             CryptoUriKind::SecretKey(sk) => sk.to_uri_string(),
@@ -182,6 +185,7 @@ impl Encodable for CryptoUri {
     /// Serialize this `CryptoUri` as a "dasherized" `String`
     fn to_dasherized_string(&self) -> String {
         match &self.kind {
+            CryptoUriKind::Fingerprint(fp) => fp.to_dasherized_string(),
             CryptoUriKind::Hash(hash) => hash.to_dasherized_string(),
             CryptoUriKind::PublicKey(pk) => pk.to_dasherized_string(),
             CryptoUriKind::SecretKey(sk) => sk.to_dasherized_string(),

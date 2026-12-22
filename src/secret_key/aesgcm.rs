@@ -38,13 +38,7 @@ macro_rules! impl_aes_gcm_key {
             type Error = Error;
 
             fn try_from(slice: &[u8]) -> Result<Self, Error> {
-                slice
-                    .try_into()
-                    .map(|bytes| $name(Box::new(bytes)))
-                    .map_err(|_| Error::Length {
-                        actual: slice.len(),
-                        expected: $key_size,
-                    })
+                super::boxed_key(slice).map(Self)
             }
         }
 
@@ -55,5 +49,5 @@ macro_rules! impl_aes_gcm_key {
 impl_aes_gcm_key!(Aes128GcmKey, AES128_KEY_SIZE);
 impl_aes_gcm_key!(Aes256GcmKey, AES256_KEY_SIZE);
 
-impl_encodable_secret_key!(Aes128GcmKey, AES128GCM_ALG_ID);
-impl_encodable_secret_key!(Aes256GcmKey, AES256GCM_ALG_ID);
+impl_encodable!(secret_key_scheme, Aes128GcmKey, AES128GCM_ALG_ID);
+impl_encodable!(secret_key_scheme, Aes256GcmKey, AES256GCM_ALG_ID);

@@ -25,4 +25,4 @@ impl AsRef<[u8]> for Ed25519Signature {
     }
 }
 
-impl_encodable_signature!(Ed25519Signature, ED25519_ALG_ID);
+impl_encodable!(signature_scheme, Ed25519Signature, ED25519_ALG_ID);

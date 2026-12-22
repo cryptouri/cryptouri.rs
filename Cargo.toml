@@ -1,6 +1,6 @@
 [package]
 name = "cryptouri"
-description = "Bech32 URIs for cryptographic keys, signatures, and digests"
+description = "Bech32m URIs for cryptographic keys, fingerprints, signatures, and digests"
 version = "0.5.0-pre"
 authors = ["Tony Arcieri <bascule@gmail.com>"]
 license = "Apache-2.0 OR MIT"
@@ -13,5 +13,14 @@ edition = "2024"
 rust-version = "1.85"
 
 [dependencies]
-subtle-encoding = { version = "0.5.1", default-features = false, features = ["bech32-preview"] }
+bech32ct = "0.1.1"
+ctutils = { version = "0.4", default-features = false }
+sha2 = { version = "0.11", default-features = false }
+spki = { version = "0.8", optional = true, default-features = false }
 zeroize = "1.9"
+
+[features]
+spki = ["dep:spki"]
+
+[package.metadata.docs.rs]
+all-features = true
