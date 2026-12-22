@@ -38,8 +38,8 @@ macro_rules! secret_key_test {
 secret_key_test!(
     aes128gcm_key,
     Aes128GcmKey,
-    "crypto:sec:key:aes128gcm:z965e4e2ascfhaf0w6rjzt5f2u9vnfgp",
-    "crypto-sec-key-aes128gcm-z965e4e2ascfhaf0w6rjzt5f2u8fa92h",
+    "crypto:sec:key:aes128gcm:z965e4e2ascfhaf0w6rjzt5f2ussr9dr",
+    "crypto-sec-key-aes128gcm-z965e4e2ascfhaf0w6rjzt5f2uj4df04",
     &[
         17, 117, 76, 215, 42, 236, 48, 155, 245, 47, 118, 135, 33, 46, 137, 87
     ]
@@ -52,8 +52,8 @@ secret_key_test!(
 secret_key_test!(
     aes256gcm_key,
     Aes256GcmKey,
-    "crypto:sec:key:aes256gcm:k5k9qk3h678d5hwnfusvyf2qagd4393ulrjmlrl6shulyjf9qk6qh0amxk",
-    "crypto-sec-key-aes256gcm-k5k9qk3h678d5hwnfusvyf2qagd4393ulrjmlrl6shulyjf9qk6q4tmp64",
+    "crypto:sec:key:aes256gcm:k5k9qk3h678d5hwnfusvyf2qagd4393ulrjmlrl6shulyjf9qk6qzndhr5",
+    "crypto-sec-key-aes256gcm-k5k9qk3h678d5hwnfusvyf2qagd4393ulrjmlrl6shulyjf9qk6qqhtdlh",
     &[
         181, 44, 80, 90, 55, 215, 142, 218, 93, 211, 79, 32, 194, 37, 64, 234, 27, 88, 150, 60,
         248, 229, 191, 143, 250, 133, 249, 242, 73, 37, 5, 180
@@ -64,8 +64,8 @@ secret_key_test!(
 fn chacha20poly1305_key() {
     use cryptouri::{CryptoUri, Encodable, SecretKey};
 
-    let uri = "crypto:sec:key:chacha20poly1305:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq5fy4ev";
-    let token = "crypto-sec-key-chacha20poly1305-qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq9zrt4j";
+    let uri = "crypto:sec:key:chacha20poly1305:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqp45euw";
+    let token = "crypto-sec-key-chacha20poly1305-qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqs7n8ss";
     let key = SecretKey::new("chacha20poly1305", &[0; 32]).unwrap();
     assert_eq!(key.to_uri_string(), uri);
     assert_eq!(key.to_dasherized_string(), token);
@@ -88,8 +88,8 @@ fn chacha20poly1305_key() {
 secret_key_test!(
     ed25519_key,
     Ed25519SecretKey,
-    "crypto:sec:key:ed25519:n4smr800l4dxpw5yft6f9mpvc3zyn3tf0vexjxts8wkqx89w0asq7zn3zk",
-    "crypto-sec-key-ed25519-n4smr800l4dxpw5yft6f9mpvc3zyn3tf0vexjxts8wkqx89w0asqg38w5j",
+    "crypto:sec:key:ed25519:n4smr800l4dxpw5yft6f9mpvc3zyn3tf0vexjxts8wkqx89w0asqt7ra85",
+    "crypto-sec-key-ed25519-n4smr800l4dxpw5yft6f9mpvc3zyn3tf0vexjxts8wkqx89w0asqadhz3s",
     &[
         157, 97, 177, 157, 239, 253, 90, 96, 186, 132, 74, 244, 146, 236, 44, 196, 68, 73, 197,
         105, 123, 50, 105, 25, 112, 59, 172, 3, 28, 174, 127, 96
@@ -100,8 +100,8 @@ secret_key_test!(
 secret_key_test!(
     hkdfsha256_key,
     HkdfSha256Key,
-    "crypto:sec:key:hkdfsha256:pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9srmexrr",
-    "crypto-sec-key-hkdfsha256-pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9s5czenw",
+    "crypto:sec:key:hkdfsha256:pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9sk8f2xp",
+    "crypto-sec-key-hkdfsha256-pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9spyj4kv",
     &[
         0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb,
         0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb
@@ -127,7 +127,7 @@ mod hkdfsha256_aes256gcm_key {
 
         assert_eq!(
             key.to_uri_string(),
-            "crypto:sec:key:hkdfsha256+aes256gcm:pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9sxm0sk0"
+            "crypto:sec:key:hkdfsha256+aes256gcm:pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9sn8lund"
         );
     }
 
@@ -138,7 +138,7 @@ mod hkdfsha256_aes256gcm_key {
 
         assert_eq!(
             key.to_dasherized_string(),
-            "crypto-sec-key-hkdfsha256_aes256gcm-pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9sjrz6qp"
+            "crypto-sec-key-hkdfsha256_aes256gcm-pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9s8ljk9r"
         );
     }
 }

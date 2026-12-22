@@ -3,7 +3,7 @@
 use super::Algorithm;
 use crate::{
     algorithm::HKDFSHA256_ALG_ID,
-    encoding::{DASHERIZED_ENCODING, Encodable, URI_ENCODING},
+    encoding::{DASHERIZED_ENCODING, Encodable, Encoding, URI_ENCODING},
     error::Error,
 };
 use zeroize::{Zeroize, ZeroizeOnDrop};
@@ -24,10 +24,7 @@ pub struct HkdfSha256Key {
 impl HkdfSha256Key {
     /// Create a new HKDF-SHA-256 key
     pub fn new(bytes: &[u8], derived_alg: Algorithm) -> Result<Self, Error> {
-        if derived_alg == Algorithm::HkdfSha256 {
-            return Err(Error::Algorithm(derived_alg.to_string()));
-        }
-
+        Algorithm::HkdfSha256.check_derivation(derived_alg)?;
         let mut key = Self::try_from(bytes)?;
         key.derived_alg = Some(derived_alg);
         Ok(key)
@@ -51,37 +48,24 @@ impl Drop for HkdfSha256Key {
     }
 }
 
-impl Encodable for HkdfSha256Key {
-    #[inline]
-    fn to_uri_string(&self) -> String {
-        let mut alg_id = HKDFSHA256_ALG_ID.to_owned();
-
-        // TODO(tarcieri): generalize serialization for cipher combinations
-        if let Some(derived_alg) = &self.derived_alg {
-            alg_id = format!("{}+{}", alg_id, derived_alg);
+impl HkdfSha256Key {
+    fn encode(&self, encoding: &Encoding) -> String {
+        let mut algorithm = HKDFSHA256_ALG_ID.to_owned();
+        if let Some(derived) = self.derived_alg {
+            algorithm.push(encoding.combine);
+            algorithm.push_str(&derived.to_string());
         }
+        encoding.encode(encoding.secret_key_scheme, &algorithm, self.as_ref())
+    }
+}
 
-        use subtle_encoding::bech32::{self, Bech32};
-        Bech32::new(bech32::DEFAULT_CHARSET, URI_ENCODING.delimiter).encode(
-            URI_ENCODING.secret_key_scheme.to_owned() + &alg_id,
-            &self.as_ref()[..],
-        )
+impl Encodable for HkdfSha256Key {
+    fn to_uri_string(&self) -> String {
+        self.encode(URI_ENCODING)
     }
 
-    #[inline]
     fn to_dasherized_string(&self) -> String {
-        let mut alg_id = HKDFSHA256_ALG_ID.to_owned();
-
-        // TODO(tarcieri): generalize serialization for cipher combinations
-        if let Some(derived_alg) = &self.derived_alg {
-            alg_id = format!("{}_{}", alg_id, derived_alg);
-        }
-
-        use subtle_encoding::bech32::{self, Bech32};
-        Bech32::new(bech32::DEFAULT_CHARSET, DASHERIZED_ENCODING.delimiter).encode(
-            DASHERIZED_ENCODING.secret_key_scheme.to_owned() + &alg_id,
-            &self.as_ref()[..],
-        )
+        self.encode(DASHERIZED_ENCODING)
     }
 }
 
@@ -89,16 +73,10 @@ impl TryFrom<&[u8]> for HkdfSha256Key {
     type Error = Error;
 
     fn try_from(slice: &[u8]) -> Result<Self, Error> {
-        slice
-            .try_into()
-            .map(|bytes| HkdfSha256Key {
-                ikm: Box::new(bytes),
-                derived_alg: None,
-            })
-            .map_err(|_| Error::Length {
-                actual: slice.len(),
-                expected: HKDFSHA256_KEY_SIZE,
-            })
+        Ok(Self {
+            ikm: super::boxed_key(slice)?,
+            derived_alg: None,
+        })
     }
 }
 

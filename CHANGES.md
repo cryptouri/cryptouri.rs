@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Require Bech32m for URIs and tokens. Check URI comments against RFC 3986.
+- Encode ML-KEM-512, ML-KEM-768, and ML-KEM-1024 public keys and seeds.
+- Add native SHA-256 public key fingerprints and SPKI pins. The optional
+  `spki` feature supports computing and verifying fingerprints from DER.
+- Restrict HKDF output labels to the four specified algorithms.
 - Use Rust 2024 and require Rust 1.85.
 
 ## [0.4.0] (2020-02-08)

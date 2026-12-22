@@ -5,8 +5,8 @@ const DIGEST: [u8; 32] = [
     0xba, 0x78, 0x16, 0xbf, 0x8f, 0x01, 0xcf, 0xea, 0x41, 0x41, 0x40, 0xde, 0x5d, 0xae, 0x22, 0x23,
     0xb0, 0x03, 0x61, 0xa3, 0x96, 0x17, 0x7a, 0x9c, 0xb4, 0x10, 0xff, 0x61, 0xf2, 0x00, 0x15, 0xad,
 ];
-const URI: &str = "crypto:hash:sha256:hfupd0u0q8875s2pgr09mt3zywcqxcdrjcth4895zrlkrusqzkkschwfca";
-const TOKEN: &str = "crypto-hash-sha256-hfupd0u0q8875s2pgr09mt3zywcqxcdrjcth4895zrlkrusqzkksj6rryu";
+const URI: &str = "crypto:hash:sha256:hfupd0u0q8875s2pgr09mt3zywcqxcdrjcth4895zrlkrusqzkksdt79al";
+const TOKEN: &str = "crypto-hash-sha256-hfupd0u0q8875s2pgr09mt3zywcqxcdrjcth4895zrlkrusqzkks8xn0p7";
 
 #[test]
 fn sha256_digest() {

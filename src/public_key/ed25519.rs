@@ -28,4 +28,4 @@ impl AsRef<[u8]> for Ed25519PublicKey {
     }
 }
 
-impl_encodable_public_key!(Ed25519PublicKey, ED25519_ALG_ID);
+impl_encodable!(public_key_scheme, Ed25519PublicKey, ED25519_ALG_ID);

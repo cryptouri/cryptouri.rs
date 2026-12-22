@@ -25,4 +25,4 @@ impl AsRef<[u8]> for Sha256Hash {
     }
 }
 
-impl_encodable_hash!(Sha256Hash, SHA256_ALG_ID);
+impl_encodable!(hash_scheme, Sha256Hash, SHA256_ALG_ID);

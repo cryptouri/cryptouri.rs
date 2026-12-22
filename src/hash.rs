@@ -3,6 +3,7 @@
 /// NIST SHA-2 family of hash functions
 mod sha2;
 
+pub(crate) use self::sha2::SHA256_HASH_SIZE;
 pub use self::sha2::Sha256Hash;
 
 use crate::algorithm::SHA256_ALG_ID;

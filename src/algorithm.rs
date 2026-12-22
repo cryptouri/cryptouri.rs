@@ -28,6 +28,19 @@ pub const SHA256_ALG_ID: &str = "sha256";
 pub const HKDFSHA256_ALG_ID: &str = "hkdfsha256";
 
 //
+// Key Encapsulation Mechanisms
+//
+
+/// ML-KEM-512 (FIPS 203)
+pub const MLKEM512_ALG_ID: &str = "mlkem512";
+
+/// ML-KEM-768 (FIPS 203)
+pub const MLKEM768_ALG_ID: &str = "mlkem768";
+
+/// ML-KEM-1024 (FIPS 203)
+pub const MLKEM1024_ALG_ID: &str = "mlkem1024";
+
+//
 // Signature Algorithms
 //
 

@@ -11,6 +11,13 @@ pub enum Error {
     /// Checksum error
     Checksum,
 
+    /// The key did not match the expected fingerprint target or digest.
+    FingerprintMismatch,
+
+    /// The input could not be decoded as a single DER SubjectPublicKeyInfo.
+    #[cfg(feature = "spki")]
+    InvalidSpki,
+
     /// Length error
     Length {
         /// Actual length
@@ -34,6 +41,9 @@ impl Display for Error {
         match self {
             Error::Algorithm(alg) => write!(f, "algorithm invalid: '{}'", alg),
             Error::Checksum => write!(f, "checksum invalid"),
+            Error::FingerprintMismatch => f.write_str("public key fingerprint mismatch"),
+            #[cfg(feature = "spki")]
+            Error::InvalidSpki => f.write_str("invalid DER SubjectPublicKeyInfo"),
             Error::Length { expected, actual } => {
                 write!(f, "length invalid: {} (expected {})", actual, expected)
             }

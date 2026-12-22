@@ -26,16 +26,14 @@ impl TryFrom<&[u8]> for ChaCha20Poly1305Key {
     type Error = Error;
 
     fn try_from(slice: &[u8]) -> Result<Self, Error> {
-        slice
-            .try_into()
-            .map(|bytes| ChaCha20Poly1305Key(Box::new(bytes)))
-            .map_err(|_| Error::Length {
-                actual: slice.len(),
-                expected: CHACHA20POLY1305_KEY_SIZE,
-            })
+        super::boxed_key(slice).map(Self)
     }
 }
 
 impl ZeroizeOnDrop for ChaCha20Poly1305Key {}
 
-impl_encodable_secret_key!(ChaCha20Poly1305Key, CHACHA20POLY1305_ALG_ID);
+impl_encodable!(
+    secret_key_scheme,
+    ChaCha20Poly1305Key,
+    CHACHA20POLY1305_ALG_ID
+);

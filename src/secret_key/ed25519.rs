@@ -26,16 +26,10 @@ impl TryFrom<&[u8]> for Ed25519SecretKey {
     type Error = Error;
 
     fn try_from(slice: &[u8]) -> Result<Self, Error> {
-        slice
-            .try_into()
-            .map(|bytes| Ed25519SecretKey(Box::new(bytes)))
-            .map_err(|_| Error::Length {
-                actual: slice.len(),
-                expected: ED25519_SEC_KEY_SIZE,
-            })
+        super::boxed_key(slice).map(Self)
     }
 }
 
 impl ZeroizeOnDrop for Ed25519SecretKey {}
 
-impl_encodable_secret_key!(Ed25519SecretKey, ED25519_ALG_ID);
+impl_encodable!(secret_key_scheme, Ed25519SecretKey, ED25519_ALG_ID);
