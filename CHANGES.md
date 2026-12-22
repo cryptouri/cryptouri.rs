@@ -1,11 +1,15 @@
-## Unreleased
+## [0.5.0] (2026-12-21)
 
-- Require Bech32m for URIs and tokens. Check URI comments against RFC 3986.
+- Switch URIs and tokens to Bech32m with `bech32ct` ([#58]). Checksums from
+  v0.4 are incompatible. Check URI comments against RFC 3986.
 - Encode ML-KEM-512, ML-KEM-768, and ML-KEM-1024 public keys and seeds.
 - Add native SHA-256 public key fingerprints and SPKI pins. The optional
   `spki` feature supports computing and verifying fingerprints from DER.
 - Restrict HKDF output labels to the four specified algorithms.
-- Use Rust 2024 and require Rust 1.85.
+- Replace `ErrorKind` with variants of `Error` ([#53]).
+- Use `AsRef` to access secret key bytes and `zeroize` to clear them on
+  drop ([#54]).
+- Use Rust 2024 and require Rust 1.85 ([#56]).
 
 ## [0.4.0] (2020-02-08)
 
@@ -43,6 +47,11 @@
 
 - Initial release
 
+[0.5.0]: https://github.com/cryptouri/cryptouri.rs/compare/v0.4.0...v0.5.0
+[#58]: https://github.com/cryptouri/cryptouri.rs/pull/58
+[#56]: https://github.com/cryptouri/cryptouri.rs/pull/56
+[#54]: https://github.com/cryptouri/cryptouri.rs/pull/54
+[#53]: https://github.com/cryptouri/cryptouri.rs/pull/53
 [0.4.0]: https://github.com/cryptouri/cryptouri.rs/pull/33
 [#32]: https://github.com/cryptouri/cryptouri.rs/pull/32
 [#31]: https://github.com/cryptouri/cryptouri.rs/pull/31
